@@ -4,6 +4,18 @@
 
 export async function onRequestPost(context) {
   try {
+    // The model is set only in Cloudflare (Settings > Variables and Secrets),
+    // so it can be changed without touching the code.
+    const model = (context.env.OPENROUTER_MODEL || "").trim();
+    if (!model) {
+      return new Response(
+        JSON.stringify({
+          error: { message: "OPENROUTER_MODEL is not configured in Cloudflare" },
+        }),
+        { status: 501, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     // Read the body sent from the browser
     const body = await context.request.json();
 
@@ -24,7 +36,8 @@ export async function onRequestPost(context) {
           "HTTP-Referer": origin,
           "X-Title": "Petrol Record - AI OCR",
         },
-        body: JSON.stringify(body),
+        // Server-side model always wins over anything the browser sends
+        body: JSON.stringify({ ...body, model }),
       }
     );
 

@@ -2,6 +2,11 @@
 
 Update this file **and** the badge in `index.html` (`APP_VERSION` + `#appVersion`) on every deploy.
 
+## v1.3.2 — 2026-12-12
+
+- AI model now comes from the `OPENROUTER_MODEL` Cloudflare variable instead of the code.
+- Replaces the retired `google/gemini-2.5-flash`.
+
 ## v1.3.1 — 2026-11-13
 
 - Treat **Reliance**, **Jio**, **Jio-bp**, and **Reliance bp Mobility** as the same petrol bunk (`Reliance` / Jio-bp in the dropdown).

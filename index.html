@@ -786,17 +786,16 @@
     </div>
 
     <!-- Keep in sync with APP_VERSION below and upload/version.md -->
-    <div class="app-version" id="appVersion">v1.3.1</div>
+    <div class="app-version" id="appVersion">v1.3.2</div>
 
     <script>
       // Configuration - secrets now live in Cloudflare environment variables.
       // The browser calls our own /api/* proxies, which add the secret keys
       // server-side before forwarding to Google Apps Script / OpenRouter.
       // On every deploy: bump APP_VERSION here, the badge text above, and version.md
-      const APP_VERSION = "1.3.1";
+      const APP_VERSION = "1.3.2";
       const SCRIPT_URL = "/api/sheet";
       const OPENROUTER_PROXY_URL = "/api/ocr";
-      const LLM_MODEL = "google/gemini-2.5-flash";
 
       document.getElementById("appVersion").textContent = "v" + APP_VERSION;
 
@@ -1103,7 +1102,6 @@ VALIDATION:
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              model: LLM_MODEL,
               messages: [
                 {
                   role: "user",

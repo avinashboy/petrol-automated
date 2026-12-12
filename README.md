@@ -1,6 +1,6 @@
 # ⛽ Automated Petrol Record — AI Powered
 
-A single-page web app that lets you photograph your petrol receipt, bike odometer, and pump display, then uses AI (Google Gemini via OpenRouter) to extract the data and save it automatically to a Google Sheet.
+A single-page web app that lets you photograph your petrol receipt, bike odometer, and pump display, then uses AI (via OpenRouter) to extract the data and save it automatically to a Google Sheet.
 
 ---
 
@@ -10,7 +10,7 @@ A single-page web app that lets you photograph your petrol receipt, bike odomete
    - **Receipt** — date, time, bill amount
    - **Bike Odometer** — current KM reading
    - **Pump Display** — rate, volume, density
-2. Click **Process with AI** — Gemini 2.5 Flash reads all three images and fills in the form.
+2. Click **Process with AI** — the AI model reads all three images and fills in the form.
 3. Review / edit the extracted values.
 4. Click **Submit to Google Sheets** — the record plus a merged image are saved to your sheet.
 
@@ -37,7 +37,7 @@ Secrets (`OPENROUTER_API_KEY`, `SCRIPT_URL`) never reach the browser. The browse
 | What | Why |
 |---|---|
 | [Cloudflare Pages](https://pages.cloudflare.com) account | Hosts the site and runs the proxy functions |
-| [OpenRouter](https://openrouter.ai) account | Provides AI OCR via Gemini 2.5 Flash |
+| [OpenRouter](https://openrouter.ai) account | Provides AI OCR (model set by `OPENROUTER_MODEL`) |
 | Google account | Google Sheets + Google Apps Script for data storage |
 
 ---
@@ -122,7 +122,7 @@ At the top of `google-apps-script.gs` you can adjust these:
 
 1. Sign up at [openrouter.ai](https://openrouter.ai).
 2. Go to **Keys** and create a new API key.
-3. Make sure your account has credits (Gemini 2.5 Flash costs fractions of a cent per request).
+3. Make sure your account has credits (flash-class models cost fractions of a cent per request).
 4. Copy the key — you will need it as `OPENROUTER_API_KEY`.
 
 ---
@@ -148,6 +148,7 @@ In your Cloudflare Pages project go to **Settings → Environment variables → 
 |---|---|---|
 | `OPENROUTER_API_KEY` | Your OpenRouter API key (`sk-or-...`) | Yes |
 | `SCRIPT_URL` | The `/exec` URL from your Apps Script deployment | Yes |
+| `OPENROUTER_MODEL` | OpenRouter model ID with image input, e.g. `google/gemini-3.5-flash-lite` | Yes |
 
 Set these for both **Production** and **Preview** environments.
 
@@ -165,6 +166,7 @@ npm install -g wrangler
 # Create a .dev.vars file in the project root (never commit this file)
 echo "OPENROUTER_API_KEY=sk-or-your-key-here" >> .dev.vars
 echo "SCRIPT_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" >> .dev.vars
+echo "OPENROUTER_MODEL=google/gemini-3.5-flash-lite" >> .dev.vars
 
 wrangler pages dev . --port 8788
 ```
@@ -181,16 +183,15 @@ Then open `http://localhost:8788`.
 |---|---|
 | `OPENROUTER_API_KEY` | API key for OpenRouter. Added by `functions/api/ocr.js` to all requests sent to `https://openrouter.ai/api/v1/chat/completions`. |
 | `SCRIPT_URL` | Full `/exec` deployment URL of the Google Apps Script web app. Used by `functions/api/sheet.js` for GET (fetch last record) and POST (submit new record). |
+| `OPENROUTER_MODEL` | OpenRouter model ID used by `functions/api/ocr.js` for every request. There is no default in the code. |
 
 ### AI Model
 
-The model is set in `index.html` at the top of the `<script>` block:
+The model is set only by the `OPENROUTER_MODEL` variable in Cloudflare. To change it:
 
-```js
-const LLM_MODEL = "google/gemini-2.5-flash";
-```
-
-You can swap this for any vision-capable model on OpenRouter (e.g. `openai/gpt-4o`, `anthropic/claude-opus-4`).
+1. Pick a model that accepts **image** input at https://openrouter.ai/models and copy its ID.
+2. In the Pages project, go to **Settings → Variables and Secrets**, edit `OPENROUTER_MODEL` for **Production**, and save.
+3. Go to **Deployments → latest deployment → Retry deployment**. Variable changes only apply to new deployments; no code change is needed.
 
 ---
 
@@ -264,7 +265,7 @@ Paste fills slots in order: Receipt → Bike Odometer → Pump Display. Press th
 ```
 Browser
   │
-  ├─ POST /api/ocr  ──►  ocr.js (adds OPENROUTER_API_KEY)  ──►  OpenRouter (Gemini 2.5 Flash)
+  ├─ POST /api/ocr  ──►  ocr.js (adds OPENROUTER_API_KEY)  ──►  OpenRouter (OPENROUTER_MODEL)
   │                                                                      │
   │◄─────────────────────────────────────── extracted JSON ◄────────────┘
   │
